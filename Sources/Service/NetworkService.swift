@@ -86,7 +86,7 @@ public enum Network {
             encoder: JSONEncoder = JSONEncoder(),
             dateDecodingStrategy: JSONDecoder.DateDecodingStrategy = .iso8601,
             interceptors: [any NetworkInterceptor] = [],
-            logger: NetworkLoggerProtocol?
+            logger: NetworkLoggerProtocol? = NetworkLogger()
         ) {
             let configuredDecoder = decoder
             configuredDecoder.dateDecodingStrategy = dateDecodingStrategy
