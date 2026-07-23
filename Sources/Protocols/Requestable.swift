@@ -36,7 +36,7 @@ public extension Requestable {
     /// - parameter encoder: The JSON encoder to use for encoding the body. Defaults to a new `JSONEncoder`.
     /// - throws: An error if the request can't be build
     /// - returns: A new `URLRequest` with all the configurations
-    func configure(withServer server: ServerConfig, using logger: NetworkLoggerProtocol, encoder: JSONEncoder = JSONEncoder()) throws -> URLRequest {
+    func configure(withServer server: ServerConfig, using logger: NetworkLoggerProtocol?, encoder: JSONEncoder = JSONEncoder()) throws -> URLRequest {
         var encodedBody: Data?
         if let body {
             encodedBody = try encoder.encode(body)
@@ -47,7 +47,7 @@ public extension Requestable {
         }
         let config = Request.Config(request: self, server: server, encodedBody: encodedBody, multipartData: multipartData)
         let urlRequest = try URLRequest(withConfig: config)
-        logger.logRequest(urlRequest)
+        logger?.logRequest(urlRequest)
         return urlRequest
     }
 }

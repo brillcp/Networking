@@ -6,7 +6,7 @@ struct InterceptorTests {
     @Test
     func adaptInterceptorModifiesRequest() async throws {
         let interceptor = HeaderInterceptor(name: "X-Custom", value: "test-value")
-        let service = Network.Service(server: ServerConfig(baseURL: try "https://www.googleapis.com/books/v1".asURL()), interceptors: [interceptor])
+        let service = Network.Service(server: ServerConfig(baseURL: try "https://www.googleapis.com/books/v1".asURL()), interceptors: [interceptor], logger: nil)
 
         // If adapt runs, the request succeeds with the added header.
         // We verify by making a real request — if it doesn't crash, adapt ran.
@@ -20,7 +20,7 @@ struct InterceptorTests {
         // Use a URL that will return a 404
         let server = ServerConfig(baseURL: try! "https://www.googleapis.com/books/v1".asURL())
         let retryInterceptor = RetryInterceptor(maxRetries: 1)
-        let service = Network.Service(server: server, interceptors: [retryInterceptor])
+        let service = Network.Service(server: server, interceptors: [retryInterceptor], logger: nil)
 
         let badRequest = MockNotFoundRequest()
 

@@ -22,7 +22,7 @@ struct MockDownloader: DownloaderProtocol {
 struct NetworkingTests {
     @Test
     func mockUser() async throws {
-        let service = Network.Service(server: ServerConfig(baseURL: try "https://www.googleapis.com/books/v1".asURL()))
+        let service = Network.Service(server: ServerConfig(baseURL: try "https://www.googleapis.com/books/v1".asURL()), logger: nil)
         let book = MockGetRequest.book("qzcQCwAAQBAJ")
         let response: MockVolumeModel = try await service.request(book)
         #expect(response.id == "qzcQCwAAQBAJ")

@@ -6,7 +6,7 @@ struct UploaderTests {
     @Test
     func uploadCompletesWithResponseData() async throws {
         let server = ServerConfig(baseURL: try "https://httpbin.org".asURL())
-        let service = Network.Service(server: server)
+        let service = Network.Service(server: server, logger: nil)
 
         let request = MockUploadRequest()
         let uploader = try await service.uploader(for: request)
@@ -23,7 +23,7 @@ struct UploaderTests {
     @Test
     func uploadProgressEmitsValues() async throws {
         let server = ServerConfig(baseURL: try "https://httpbin.org".asURL())
-        let service = Network.Service(server: server)
+        let service = Network.Service(server: server, logger: nil)
 
         let request = MockUploadRequest()
         let uploader = try await service.uploader(for: request)

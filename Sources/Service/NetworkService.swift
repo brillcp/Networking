@@ -65,7 +65,7 @@ public enum Network {
         private let decoder: JSONDecoder
         private let encoder: JSONEncoder
         private let session: URLSession
-        private let logger: NetworkLoggerProtocol
+        private let logger: NetworkLoggerProtocol?
         private let interceptors: [any NetworkInterceptor]
         private let maxRetryCount = 2
 
@@ -86,7 +86,7 @@ public enum Network {
             encoder: JSONEncoder = JSONEncoder(),
             dateDecodingStrategy: JSONDecoder.DateDecodingStrategy = .iso8601,
             interceptors: [any NetworkInterceptor] = [],
-            logger: NetworkLoggerProtocol = NetworkLogger()
+            logger: NetworkLoggerProtocol?
         ) {
             let configuredDecoder = decoder
             configuredDecoder.dateDecodingStrategy = dateDecodingStrategy
@@ -194,7 +194,7 @@ private extension Network.Service {
                 throw networkError
             }
 
-            logger.logResponse(data, response, printJSON: printJSONResponse)
+            logger?.logResponse(data, response, printJSON: printJSONResponse)
 
             guard let httpResponse = response as? HTTPURLResponse else {
                 throw NetworkError.badServerResponse(.unknown, Data())
