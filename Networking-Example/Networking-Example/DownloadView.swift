@@ -69,6 +69,7 @@ struct DownloadView: View {
 
 // MARK: - ViewModel
 
+@MainActor
 final class DownloadViewModel: ObservableObject {
     enum State {
         case idle

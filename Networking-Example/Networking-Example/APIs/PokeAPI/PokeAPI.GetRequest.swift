@@ -27,7 +27,7 @@ extension PokeAPI {
 // MARK: -
 extension PokeAPI.GetRequest: CaseIterable {
 
-    static var allCases: [PokeAPI.GetRequest] = [
+    static let allCases: [PokeAPI.GetRequest] = [
         .pokemon("pikachu"),
         .pokemons
     ]

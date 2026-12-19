@@ -1,25 +1,18 @@
 import Foundation
 import Networking
 
-/// A simple in-memory token provider for demo purposes.
+/// A fixed, in-memory token provider for demo purposes.
 /// HTTPBin echoes the Authorization header back, so you can see it in the response.
+///
+/// The demo token never changes, so the provider is immutable and needs no synchronisation.
+/// A provider whose token can change must guard it; see the README for one backed by `UserDefaults`.
 final class InMemoryTokenProvider: TokenProvidable {
-    private var storedToken: String?
-
-    var token: Result<String, TokenProvidableError> {
-        guard let storedToken else { return .failure(.missing) }
-        return .success(storedToken)
-    }
+    let token: Result<String, TokenProvidableError>
 
     init(token: String? = nil) {
-        self.storedToken = token
+        self.token = token.map { .success($0) } ?? .failure(.missing)
     }
 
-    func setToken(_ token: String) {
-        storedToken = token
-    }
-
-    func reset() {
-        storedToken = nil
-    }
+    func setToken(_ token: String) {}
+    func reset() {}
 }

@@ -20,7 +20,7 @@ extension JSONPlaceholder {
 // MARK: -
 extension JSONPlaceholder.Request: CaseIterable {
 
-    static var allCases: [JSONPlaceholder.Request] = [
+    static let allCases: [JSONPlaceholder.Request] = [
         .users,
         .posts
     ]

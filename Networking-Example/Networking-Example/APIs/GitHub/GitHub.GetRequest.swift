@@ -29,7 +29,7 @@ extension GitHub {
 // MARK: -
 extension GitHub.GetRequest: CaseIterable {
 
-    static var allCases: [GitHub.GetRequest] = [
+    static let allCases: [GitHub.GetRequest] = [
         .user("brillcp"),
         .repos("brillcp"),
         .search("Apple")

@@ -41,7 +41,7 @@ extension Reqres {
 // MARK: -
 extension Reqres.Request: CaseIterable {
 
-    static var allCases: [Reqres.Request] = [
+    static let allCases: [Reqres.Request] = [
         .users(page: 2),
         .user(id: 3),
         .register(email: "eve.holt@reqres.in", password: "pistol")

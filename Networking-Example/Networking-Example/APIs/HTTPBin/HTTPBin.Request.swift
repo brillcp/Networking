@@ -101,7 +101,7 @@ extension HTTPBin {
 // MARK: -
 extension HTTPBin.Request: CaseIterable {
 
-    static var allCases: [HTTPBin.Request] = [
+    static let allCases: [HTTPBin.Request] = [
         .get,
         .post,
         .patch,

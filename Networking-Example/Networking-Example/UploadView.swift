@@ -72,6 +72,7 @@ struct UploadView: View {
 
 // MARK: - ViewModel
 
+@MainActor
 final class UploadViewModel: ObservableObject {
     enum State {
         case idle
