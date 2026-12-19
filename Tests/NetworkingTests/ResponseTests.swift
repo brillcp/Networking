@@ -5,7 +5,7 @@ import Foundation
 struct ResponseTests {
     @Test
     func sendDecodesBodyWithMetadata() async throws {
-        let service = Network.Service(server: ServerConfig(baseURL: try "https://www.googleapis.com/books/v1".asURL()), logger: nil)
+        let service = Network.Service(server: ServerConfig(baseURL: try "https://www.googleapis.com/books/v1".asURL()), session: .stubbed, logger: nil)
         let book = MockGetRequest.book("qzcQCwAAQBAJ")
         let response: HTTP.Response<MockVolumeModel> = try await service.send(book)
 
@@ -16,7 +16,7 @@ struct ResponseTests {
 
     @Test
     func sendReturnsRawDataWithMetadata() async throws {
-        let service = Network.Service(server: ServerConfig(baseURL: try "https://www.googleapis.com/books/v1".asURL()), logger: nil)
+        let service = Network.Service(server: ServerConfig(baseURL: try "https://www.googleapis.com/books/v1".asURL()), session: .stubbed, logger: nil)
         let book = MockGetRequest.book("qzcQCwAAQBAJ")
         let response: HTTP.Response<Data> = try await service.send(book)
 

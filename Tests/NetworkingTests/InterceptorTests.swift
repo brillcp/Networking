@@ -1,15 +1,15 @@
 import Testing
 import Foundation
+import Synchronization
 @testable import Networking
 
 struct InterceptorTests {
     @Test
     func adaptInterceptorModifiesRequest() async throws {
         let interceptor = HeaderInterceptor(name: "X-Custom", value: "test-value")
-        let service = Network.Service(server: ServerConfig(baseURL: try "https://www.googleapis.com/books/v1".asURL()), interceptors: [interceptor], logger: nil)
+        let service = Network.Service(server: ServerConfig(baseURL: try "https://www.googleapis.com/books/v1".asURL()), session: .stubbed, interceptors: [interceptor], logger: nil)
 
-        // If adapt runs, the request succeeds with the added header.
-        // We verify by making a real request — if it doesn't crash, adapt ran.
+        // The request is answered by `StubURLProtocol`; adapt must have run for it to be sent.
         let book = MockGetRequest.book("qzcQCwAAQBAJ")
         let _: MockVolumeModel = try await service.request(book)
         #expect(interceptor.adaptCallCount.value > 0)
@@ -17,10 +17,10 @@ struct InterceptorTests {
 
     @Test
     func retryInterceptorIsCalledOnFailure() async throws {
-        // Use a URL that will return a 404
+        // `StubURLProtocol` answers this endpoint with a 404
         let server = ServerConfig(baseURL: try! "https://www.googleapis.com/books/v1".asURL())
         let retryInterceptor = RetryInterceptor(maxRetries: 1)
-        let service = Network.Service(server: server, interceptors: [retryInterceptor], logger: nil)
+        let service = Network.Service(server: server, session: .stubbed, interceptors: [retryInterceptor], logger: nil)
 
         let badRequest = MockNotFoundRequest()
 
@@ -69,11 +69,10 @@ private final class RetryInterceptor: NetworkInterceptor {
 }
 
 /// A simple thread-safe counter for tracking interceptor calls from Sendable context.
-private final class Counter: @unchecked Sendable {
-    private let lock = NSLock()
-    private var _value = 0
-    var value: Int { lock.withLock { _value } }
-    func increment() { lock.withLock { _value += 1 } }
+private final class Counter: Sendable {
+    private let count = Mutex(0)
+    var value: Int { count.withLock { $0 } }
+    func increment() { count.withLock { $0 += 1 } }
 }
 
 // MARK: - Mock Request

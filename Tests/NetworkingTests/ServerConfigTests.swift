@@ -1,14 +1,13 @@
 import Testing
 import Foundation
-@testable @preconcurrency import Networking
+@testable import Networking
 
 struct ServerConfigTests {
     private let validURLString: URL = try! "https://api.example.com".asURL()
-    private let tokenProviderMock = MockTokenProvider()
-    private var config: ServerConfig
+    private let config: ServerConfig
 
     init() {
-        self.config = ServerConfig(baseURL: validURLString, tokenProvider: tokenProviderMock)
+        self.config = ServerConfig(baseURL: validURLString, tokenProvider: MockTokenProvider())
     }
 
     // MARK: - Initialization Tests
@@ -37,7 +36,7 @@ struct ServerConfigTests {
 
     @Test
     func headerGenerationWithBearerTokenIncludesAuthorizationHeader() {
-        tokenProviderMock.tokenResult = .success("sampleToken")
+        let config = authenticatedConfig(token: .success("sampleToken"))
         let request = MockRequestable(authorization: .bearer)
         let headers = config.header(forRequest: request)
         #expect(headers[HTTP.Header.Field.auth] == "Bearer sampleToken")
@@ -45,7 +44,7 @@ struct ServerConfigTests {
 
     @Test
     func headerGenerationWithBasicTokenIncludesAuthorizationHeader() {
-        tokenProviderMock.tokenResult = .success("sampleToken")
+        let config = authenticatedConfig(token: .success("sampleToken"))
         let request = MockRequestable(authorization: .basic)
         let headers = config.header(forRequest: request)
         #expect(headers[HTTP.Header.Field.auth] == "Basic sampleToken")
@@ -53,7 +52,7 @@ struct ServerConfigTests {
 
     @Test
     func headerGenerationWithTokenProviderFailureExcludesAuthorizationHeader() {
-        tokenProviderMock.tokenResult = .failure(.missing)
+        let config = authenticatedConfig(token: .failure(.missing))
         let request = MockRequestable(authorization: .bearer)
         let headers = config.header(forRequest: request)
         #expect(headers[HTTP.Header.Field.auth] == nil)
@@ -69,17 +68,27 @@ struct ServerConfigTests {
 
     @Test
     func authenticatedInitializerCreatesConfigurationWithTokenProvider() {
-        let config = ServerConfig.authenticated(baseURL: validURLString, tokenProvider: tokenProviderMock)
+        let config = ServerConfig.authenticated(baseURL: validURLString, tokenProvider: MockTokenProvider())
         #expect(config.baseURL == validURLString)
         #expect(config.tokenProvider != nil)
     }
 }
 
+// MARK: - Helpers
+private extension ServerConfigTests {
+    func authenticatedConfig(token: Result<String, TokenProvidableError>) -> ServerConfig {
+        ServerConfig(baseURL: validURLString, tokenProvider: MockTokenProvider(token: token))
+    }
+}
+
 // MARK: - Mocks
 
-private class MockTokenProvider: TokenProvidable {
-    var tokenResult: Result<String, TokenProvidableError> = .failure(.missing)
-    var token: Result<String, TokenProvidableError> { tokenResult }
+private final class MockTokenProvider: TokenProvidable {
+    let token: Result<String, TokenProvidableError>
+
+    init(token: Result<String, TokenProvidableError> = .failure(.missing)) {
+        self.token = token
+    }
 
     func setToken(_ token: String) {}
     func reset() {}
