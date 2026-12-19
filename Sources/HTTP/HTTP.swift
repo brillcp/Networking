@@ -2,7 +2,8 @@ import Foundation
 
 /// A name space for all things HTTP
 public enum HTTP {
-    public typealias Parameters = [String: Any]
+    /// Request parameters. The values are `Sendable` because requests cross into the service actor.
+    public typealias Parameters = [String: any Sendable]
     public typealias Header = [String: String]
     public typealias ContentType = String
 

@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 public extension Network.Service {
     /// An uploader actor that handles data uploads with progress tracking
@@ -43,7 +44,7 @@ public extension Network.Service.Uploader {
         let uploadRequest = request
         let uploadData = data
 
-        let finished = Task<Data, Error> {
+        let finished = Task<Data, Error> { [self] in
             try await withCheckedThrowingContinuation { (cc: CheckedContinuation<Data, Error>) in
                 let delegate = UploadDelegate { [weak self] result in
                     Task { [weak self] in
@@ -92,10 +93,10 @@ private extension Network.Service.Uploader {
 }
 
 // MARK: - Upload Delegate
-private final class UploadDelegate: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+private final class UploadDelegate: NSObject, URLSessionDataDelegate, Sendable {
     private let completionHandler: @Sendable (Result<Data, Error>) -> Void
     private let progressHandler: @Sendable (Float) -> Void
-    private var receivedData = Data()
+    private let receivedData = Mutex(Data())
 
     init(completionHandler: @escaping @Sendable (Result<Data, Error>) -> Void, progressHandler: @escaping @Sendable (Float) -> Void) {
         self.completionHandler = completionHandler
@@ -109,14 +110,14 @@ private final class UploadDelegate: NSObject, URLSessionDataDelegate, @unchecked
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        receivedData.append(data)
+        receivedData.withLock { $0.append(data) }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         if let error = error {
             completionHandler(.failure(error))
         } else {
-            completionHandler(.success(receivedData))
+            completionHandler(.success(receivedData.withLock { $0 }))
         }
     }
 }

@@ -41,7 +41,7 @@ public struct NetworkLogger: NetworkLoggerProtocol {
             output += "Header: {}\n"
         }
 
-        if let body = request.httpBody, let json = try? JSONSerialization.jsonObject(with: body) as? HTTP.Parameters {
+        if let body = request.httpBody, let json = try? JSONSerialization.jsonObject(with: body) as? [String: Any] {
             output += "Body: {\n"
             json.forEach { output += "\t\($0)\n" }
             output += "}\n"

@@ -40,7 +40,7 @@ public extension Network.Service.Downloader {
         progressCont.yield(0.0)
 
         // Kick off the download, expose the completion via a Task
-        let finished = Task<URL, Error> {
+        let finished = Task<URL, Error> { [self] in
             try await withCheckedThrowingContinuation { (cc: CheckedContinuation<URL, Error>) in
                 let delegate = DownloadDelegate { [weak self] result in
                     Task { [weak self] in
@@ -89,7 +89,7 @@ private extension Network.Service.Downloader {
 }
 
 // MARK: - Download Delegate
-private final class DownloadDelegate: NSObject, URLSessionDownloadDelegate {
+private final class DownloadDelegate: NSObject, URLSessionDownloadDelegate, Sendable {
     private let completionHandler: @Sendable (Result<URL, Error>) -> Void
     private let progressHandler: @Sendable (Float) -> Void
 

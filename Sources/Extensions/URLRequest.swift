@@ -12,7 +12,8 @@ public extension URLRequest {
     init(withConfig config: Request.Config) throws {
         self.init(url: config.url)
         timeoutInterval = config.timeoutInterval
-        httpMethod = config.httpMethod.rawValue
+        // HTTP methods are case-sensitive, and `URLRequest` only normalises some of them.
+        httpMethod = config.httpMethod.rawValue.uppercased()
         allHTTPHeaderFields = config.header
 
         // Apply additive URL query first — independent of body encoding so a

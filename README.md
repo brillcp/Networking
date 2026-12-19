@@ -53,10 +53,10 @@ Networking is a lightweight and powerful HTTP network framework written in Swift
 ## Requirements ❗️
 | Platform | Min. Swift Version | Installation
 | --- | --- | --- |
-| iOS 16.4+ | 5.9 | [Swift Package Manager](#swift-package-manager) |
-| macOS 10.15+ | 5.9 | [Swift Package Manager](#swift-package-manager) |
-| tvOS 13.0+ | 5.9 | [Swift Package Manager](#swift-package-manager) |
-| watchOS 6.0+ | 5.9 | [Swift Package Manager](#swift-package-manager) |
+| iOS 18.0+ | 6.0 | [Swift Package Manager](#swift-package-manager) |
+| macOS 15.0+ | 6.0 | [Swift Package Manager](#swift-package-manager) |
+| tvOS 18.0+ | 6.0 | [Swift Package Manager](#swift-package-manager) |
+| watchOS 11.0+ | 6.0 | [Swift Package Manager](#swift-package-manager) |
 
 ## Usage 🕹
 Networking is built around three core components:
@@ -159,29 +159,23 @@ let model = try await networkService.request(user, printJSONResponse: true)
 Some times an API requires that requests are authenticated. Networking currently supports basic authentication and bearer token authentication.
 It involves creating a server configuration with a token provider object. The [`TokenProvider`](Sources/Protocols/TokenProvidable.swift) object can be any type of data storage, `UserDefaults`, `Keychain`, `CoreData` or other.
 The point of the token provider is to persist an authentication token on the device and then use that token to authenticate requests.
+`TokenProvidable` requires `Sendable`: `Network.Service` is an actor and reads the token from its own executor, so the provider must be safe to use from any thread. Back it with thread-safe storage such as `UserDefaults` or the Keychain, or guard an in-memory value with a lock.
 The following implementation demonstrates how a bearer token can be retrieved from the device using `UserDefaults`, but as mentioned, it can be any persistant storage:
 ```swift
-final class TokenProvider {
+final class TokenProvider: TokenProvidable {
     private static let tokenKey = "com.example.ios.jwt.key"
-    private let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-    }
-}
-
-extension TokenProvider: TokenProvidable {
     var token: Result<String, TokenProvidableError> {
-        guard let token = defaults.string(forKey: Self.tokenKey) else { return .failure(.missing) }
+        guard let token = UserDefaults.standard.string(forKey: Self.tokenKey) else { return .failure(.missing) }
         return .success(token)
     }
 
     func setToken(_ token: String) {
-        defaults.set(token, forKey: Self.tokenKey)
+        UserDefaults.standard.set(token, forKey: Self.tokenKey)
     }
 
     func reset() {
-        defaults.set(nil, forKey: Self.tokenKey)
+        UserDefaults.standard.removeObject(forKey: Self.tokenKey)
     }
 }
 ```

@@ -5,7 +5,7 @@ import Foundation
 /// Conforming types provide a `baseURL` for requests and a method to
 /// generate request headers, potentially including authentication and
 /// other metadata required by the server.
-public protocol ServerConfigurable {
+public protocol ServerConfigurable: Sendable {
     /// The base URL used to construct requests to the server.
     var baseURL: URL { get }
 
@@ -17,7 +17,7 @@ public protocol ServerConfigurable {
 }
 
 // MARK: -
-public struct ServerConfig: ServerConfigurable {
+public struct ServerConfig: ServerConfigurable, Sendable {
     // MARK: Private properties
     private let additionalHeaders: HTTP.Header
 

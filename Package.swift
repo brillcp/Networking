@@ -1,14 +1,14 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
 
 let package = Package(
     name: "Networking",
-    platforms: [.macOS(.v10_15),
-                .iOS(.v13),
-                .tvOS(.v13),
-                .watchOS(.v6)],
+    platforms: [.macOS(.v15),
+                .iOS(.v18),
+                .tvOS(.v18),
+                .watchOS(.v11)],
     products: [
         .library(
             name: "Networking",
@@ -34,5 +34,5 @@ let package = Package(
             name: "NetworkingTests",
             dependencies: ["Networking"]),
     ],
-    swiftLanguageVersions: [.version("5.9"), .version("6")]
+    swiftLanguageModes: [.v6]
 )
